@@ -259,6 +259,46 @@ function fixAnchorUrl() {
 
 document.addEventListener('DOMContentLoaded', fixAnchorUrl);
 */
+//Counter Animation Function
+function initCounterAnimation() {
+    // Hàm animation đếm số
+    function animateCounter(element, target) {
+        let current = 0;
+        const increment = target / 100; // Chia thành 100 bước
+        const duration = 2000; // 2 giây
+        const stepTime = duration / 100;
+        
+        const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+                element.textContent = target;
+                clearInterval(timer);
+            } else {
+                element.textContent = Math.floor(current);
+            }
+        }, stepTime);
+    }
+    
+    // Tìm tất cả counter elements
+    const counterNumbers = document.querySelectorAll('.counter-number[data-target]');
+    counterNumbers.forEach(counter => {
+        const target = parseInt(counter.getAttribute('data-target')) || 0;
+        counter.textContent = '0';
+        
+        // Intersection Observer để trigger animation khi element xuất hiện trên màn hình
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateCounter(counter, target);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+        
+        observer.observe(counter);
+    });
+}
+
 //init specific page js code after page is loaded through ajax
 function afterPageLoad() {
 	//check if product page to add specific listners
@@ -271,6 +311,9 @@ function afterPageLoad() {
 	}
 	//get navbar for sticky
 	navbar = document.getElementsByClassName("navbar")[0];
+	
+	// Initialize counter animation
+	initCounterAnimation();
 	
 	//fixAnchorUrl();
 }
@@ -344,3 +387,8 @@ document.addEventListener("click", function(event) {
 	}
 });
 }
+
+// Khởi tạo counter animation khi DOM load xong
+document.addEventListener('DOMContentLoaded', function() {
+	initCounterAnimation();
+});

@@ -28,7 +28,7 @@ Vvveb.ComponentsGroup['Elements'] = [
 "elements/tabs",
 "elements/accordion",
 "elements/flip-box",
-//"elements/counter",
+"elements/counter",
 "elements/svg-icon",
 "elements/figure",
 //"elements/testimonial",
@@ -48,7 +48,7 @@ Vvveb.ComponentsGroup['Elements'] = [
 //"elements/blob",
 //"elements/image-shape",
 //"elements/image-shape",
-//"elements/rating",
+// "elements/rating",
 ];
 
 Vvveb.Components.extend("_base","elements/figure", {
@@ -904,13 +904,108 @@ Vvveb.Components.add("elements/flip-box", {
 });   
 
 Vvveb.Components.add("elements/counter", {
-    nodes: [".counter"],
+    attributes: ["data-component-counter"],
     name: "Counter",
-    image: "icons/stopwatch.svg",
-    html: `<i class="font-icon la la-star"></i>`,
-    properties: [
-	]
-});   
+    image: "icons/couter.svg",
+    html: `<div class="counter text-center py-4" data-component-counter>
+        <div class="counter-content">
+            <span class="counter-pretext">Chúng tôi có</span>
+            <span class="counter-number" data-target="100">0</span>
+            <span class="counter-aftertext">khách hàng hài lòng</span>
+        </div>
+    </div>`,
+   	 properties: [
+        {
+            name: "Pre Text",
+            key: "pretext",
+            child: ".counter-pretext",
+            htmlAttr: "innerHTML",
+            inputtype: TextInput
+        },
+        {
+            name: "Number",
+            key: "number",
+            child: ".counter-number",
+            htmlAttr: "data-target",
+            inputtype: NumberInput,
+            data: {
+                step: 1,
+                min: 0,
+                max: 999999
+            },
+            onChange: function(element, value, input) {
+                // Cập nhật hiển thị số khi thay đổi
+				element.setAttribute('data-target', value);
+				element.textContent = value;
+				animateCounter(element, value);
+				function animateCounter(element, target) {
+					let current = 0;
+					const increment = target / 100; 
+					const duration = 2000; 
+					const stepTime = duration / 100;
+					
+					const timer = setInterval(() => {
+						current += increment;
+						if (current >= target) {
+							element.textContent = target;
+							clearInterval(timer);
+						} else {
+							element.textContent = Math.floor(current);
+						}
+					}, stepTime);
+				}
+                return element;
+            }
+        },
+        {
+            name: "After Text", 
+            key: "aftertext",
+            child: ".counter-aftertext",
+            htmlAttr: "innerHTML",
+            inputtype: TextInput
+        },
+    ],
+	init: function(node) {
+        // Khởi tạo animation khi component được thêm vào
+        const counterNumbers = node.querySelectorAll('.counter-number');
+        counterNumbers.forEach(counter => {
+            const target = parseInt(counter.getAttribute('data-target')) || 0;
+            counter.textContent = '0';
+            
+            // Intersection Observer để trigger animation khi element xuất hiện trên màn hình
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        animateCounter(counter, target);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.5 });
+            
+            observer.observe(counter);
+        });
+        
+        // Hàm animation đếm số
+        function animateCounter(element, target) {
+            let current = 0;
+            const increment = target / 100; // Chia thành 100 bước
+            const duration = 2000; // 2 giây
+            const stepTime = duration / 100;
+            
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = target;
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current);
+                }
+            }, stepTime);
+        }
+        
+        return node;
+    },
+});
 
 Vvveb.Components.add("elements/testimonial", {
     nodes: [".counter"],
